@@ -1949,7 +1949,7 @@ def main(run):
     for l in lanes:
         add(sec, f"lane {l['idx']} server", f"{l.get('dev') or l.get('netdev')} {l['ip']} numa {l.get('numa')} {fmt(l.get('rate_gbit'), '{:.0f}')} Gb/s",
             "", "INFO", f"L3 {l.get('disk_dir')} on {l.get('disk_source')} ({','.join(l.get('disk_nvme') or []) or 'not NVMe'}); "
-                        f"segment {l['segment_bytes']/2**30:.0f} GiB, L3 cap {l['disk_cap_bytes']/2**30:.0f} GiB")
+                        + (f"segment {l['segment_bytes']/2**30:.0f} GiB, L3 cap {l['disk_cap_bytes']/2**30:.0f} GiB" if "segment_bytes" in l else "store not sized (--skip store)"))
         if not l.get("disk_nvme"):
             add(sec, f"lane {l['idx']} L3 on NVMe", l.get("disk_source"), "NVMe-backed", "WARN", "L3 directory is not on NVMe: L3 numbers describe that device")
         if l.get("numa") is not None and l["numa"] >= 0 and l.get("disk_numa") not in (None, -1) and l["disk_numa"] != l["numa"]:
