@@ -170,8 +170,8 @@ class Pool:
             self.out.mkdir(parents=True, exist_ok=False)
             inv = self.drive.inventory()
             selected = self.drive.targets(inv, args.expected_tag, incoming)
-            if len(incoming) != args.expected_drives - 1:
-                raise Refusal('allowlist must contain expected-drives minus the protected boot drive')
+            if len(incoming) != args.expected_drives - 1 - args.protected_extra:
+                raise Refusal('allowlist must contain expected-drives minus the protected boot drive and --protected-extra drives')
             geo = {n['path']: geometry(n) for n in selected}
             self.state = dict(version=1, operation=uuid.uuid4().hex[:12], status='planned',
                 expected_tag=args.expected_tag, expected_drives=args.expected_drives,
@@ -393,6 +393,7 @@ def main():
     parser.add_argument('--expected-tag', required=True)
     parser.add_argument('--expected-drives', type=int, default=24)
     parser.add_argument('--allowlist', type=Path, required=True)
+    parser.add_argument('--protected-extra', type=int, default=0, help='non-boot disks deliberately left out of the allowlist (e.g. a vendor OS disk)')
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--size-gib', type=int, default=128, help='size of each homogeneous NUMA/sector group')
     parser.add_argument('--module', type=Path, default=Path('/opt/mooncake-loadtest/lib/drive_acceptance.py'))
