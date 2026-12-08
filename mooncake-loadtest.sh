@@ -3355,7 +3355,7 @@ phase_fabric() {
   if [ "$n" -gt 1 ]; then
     for op in write read; do
       log "fabric: all $n lanes at once, $op"
-      for i in $(seq 0 $((n - 1))); do fabric_one "$i" "$op" "te-$op-all-$i" & done; wait
+      local pids=(); for i in $(seq 0 $((n - 1))); do fabric_one "$i" "$op" "te-$op-all-$i" & pids+=($!); done; wait "${pids[@]}"
     done
   fi
   if [ "$PROTO" = rdma ] && command -v ib_write_bw >/dev/null; then
